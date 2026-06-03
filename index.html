@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TELMALL</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f0f9f5;max-width:480px;margin:0 auto}
+.hero{width:100%;background:#0F6E56;padding:32px 20px 28px;text-align:center;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.3}
+.hero-txt{position:relative;z-index:1;color:#fff}
+.hero-txt h1{font-size:28px;letter-spacing:2px;margin-bottom:4px}
+.hero-txt p{font-size:13px;opacity:0.85}
+.hero-tel{display:inline-block;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.35);border-radius:20px;padding:5px 16px;font-size:12px;color:#fff;margin-top:10px}
+.body{padding:16px}
+.lbl{font-size:13px;color:#085041;font-weight:bold;margin-bottom:6px}
+input[type=number]{width:100%;height:46px;border:2px solid #9FE1CB;border-radius:10px;padding:0 14px;font-size:15px;outline:none;margin-bottom:14px;background:#fff}
+input[type=number]:focus{border-color:#1D9E75}
+.sumbox{background:#E1F5EE;border-radius:12px;padding:14px 16px;margin-bottom:14px;display:none}
+.row{display:flex;justify-content:space-between;font-size:14px;padding:4px 0;border-bottom:1px solid #9FE1CB}
+.row:last-child{border:none}
+.row span:first-child{color:#085041}
+.row span:last-child{font-weight:bold;color:#0F6E56}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.pc{background:#fff;border:2px solid #9FE1CB;border-radius:10px;padding:12px;text-align:center;cursor:pointer}
+.pc:hover,.pc.on{background:#E1F5EE;border-color:#1D9E75}
+.pc-oy{font-size:12px;color:#085041;margin-bottom:3px}
+.pc-oylik{font-size:18px;font-weight:bold;color:#0F6E56}
+.pc-jami{font-size:11px;color:#5DCAA5;margin-top:2px}
+.pc-tag{font-size:10px;background:#9FE1CB;color:#04342C;padding:2px 8px;border-radius:8px;display:inline-block;margin-top:4px}
+.selbox{background:#E1F5EE;border:2px solid #1D9E75;border-radius:12px;padding:14px 16px;margin-bottom:70px;display:none}
+.selbox .t{font-size:13px;font-weight:bold;color:#0F6E56;margin-bottom:8px}
+.empty{text-align:center;padding:28px 0;color:#9FE1CB;font-size:14px}
+.fab{position:fixed;bottom:20px;left:16px;background:#1D9E75;color:#fff;border:none;border-radius:14px;padding:13px 20px;font-size:14px;font-weight:bold;text-decoration:none;display:flex;align-items:center;gap:8px}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <img src="logo.png" alt="">
+  <div class="hero-txt">
+    <h1>TELMALL</h1>
+    <p>Bo'lib to'lash kalkulyatori</p>
+    <div class="hero-tel">&#128222; +998 50 123 55 55</div>
+  </div>
+</div>
+
+<div class="body">
+  <div class="lbl">Telefon narxi ($)</div>
+  <input type="number" id="narx" placeholder="100 – 2000" min="100" max="2000" oninput="calc()">
+
+  <div class="lbl">Boshlang'ich to'lov ($) — ixtiyoriy</div>
+  <input type="number" id="cbosh" placeholder="Bo'sh = avtomatik" min="0" oninput="calc()">
+
+  <div class="sumbox" id="sbox">
+    <div class="row"><span>Narx</span><span id="sn"></span></div>
+    <div class="row"><span>Boshlang'ich to'lov</span><span id="sb"></span></div>
+    <div class="row"><span>Qolgan summa</span><span id="sq"></span></div>
+  </div>
+
+  <div id="plans"><div class="empty">Narxni kiriting</div></div>
+
+  <div class="selbox" id="selbox">
+    <div class="t" id="seltitle"></div>
+    <div id="selrows"></div>
+  </div>
+</div>
+
+<a class="fab" href="tel:+998501235555">&#128222; Qo'ng'iroq</a>
+
+<script>
+var foizlar={3:14,6:25,9:35,12:45};
+var selOy=null;
+function getBosh(n){return n<=1000?Math.round(n*0.2):Math.round(n*0.3);}
+function calc(){
+  var narx=parseFloat(document.getElementById('narx').value)||0;
+  var cb=parseFloat(document.getElementById('cbosh').value)||0;
+  var sbox=document.getElementById('sbox');
+  var plans=document.getElementById('plans');
+  var selbox=document.getElementById('selbox');
+  if(!narx||narx<100||narx>2000){
+    sbox.style.display='none';selbox.style.display='none';
+    plans.innerHTML='<div class="empty">'+(narx&&(narx<100||narx>2000)?'Narx 100$–2000$ boʻlishi kerak':'Narxni kiriting')+'</div>';
+    return;
+  }
+  var bosh=cb||getBosh(narx);
+  var qolgan=narx-bosh;
+  if(qolgan<=0){plans.innerHTML='<div class="empty">Boshlangʻich toʻlov narxdan oshib ketdi</div>';sbox.style.display='none';return;}
+  sbox.style.display='block';
+  document.getElementById('sn').textContent='$'+narx;
+  document.getElementById('sb').textContent='$'+bosh;
+  document.getElementById('sq').textContent='$'+qolgan;
+  var html='<div class="grid">';
+  for(var oy in foizlar){
+    var o=parseInt(oy),foiz=foizlar[oy];
+    var fs=Math.round(qolgan*foiz/100);
+    var oylik=Math.round((qolgan+fs)/o);
+    var star=o<=3?'🟢':o<=6?'🟡':'🔴';
+    html+='<div class="pc'+(selOy===o?' on':'')+'" onclick="sel('+o+','+bosh+','+qolgan+','+foiz+')">'+
+      '<div class="pc-oy">'+star+' '+o+' oy</div>'+
+      '<div class="pc-oylik">$'+oylik+'/oy</div>'+
+      '<div class="pc-jami">Jami: $'+(bosh+qolgan+fs)+'</div>'+
+      '<div class="pc-tag">+'+foiz+'%</div></div>';
+  }
+  html+='</div>';
+  plans.innerHTML=html;
+  if(selOy&&foizlar[selOy])sel(selOy,bosh,qolgan,foizlar[selOy]);
+}
+function sel(oy,bosh,qolgan,foiz){
+  selOy=oy;
+  var fs=Math.round(qolgan*foiz/100);
+  var oylik=Math.round((qolgan+fs)/oy);
+  var selbox=document.getElementById('selbox');
+  selbox.style.display='block';
+  document.getElementById('seltitle').textContent=oy+' oylik reja';
+  document.getElementById('selrows').innerHTML=
+    '<div class="row"><span>Boshlangʻich toʻlov</span><span>$'+bosh+'</span></div>'+
+    '<div class="row"><span>Oylik toʻlov</span><span>$'+oylik+'</span></div>'+
+    '<div class="row"><span>Foiz summasi</span><span>+$'+fs+'</span></div>'+
+    '<div class="row"><span>Umumiy toʻlov</span><span>$'+(bosh+qolgan+fs)+'</span></div>';
+  calc();
+}
+</script>
+</body>
+</html>
